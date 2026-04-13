@@ -1,0 +1,173 @@
+/* ============================================
+   Queue Management
+   ============================================ */
+
+.queue-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+}
+
+/* ---- Queue Card ---- */
+.queue-card {
+  background: var(--color-surface-glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  transition: all var(--transition-base);
+}
+.queue-card:hover {
+  border-color: var(--color-border-light);
+}
+.queue-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+.queue-card-title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.queue-card-title i {
+  color: var(--color-accent-light);
+}
+
+/* Queue Status */
+.queue-status {
+  display: flex;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+.queue-status-item {
+  text-align: center;
+}
+.queue-status-value {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-extrabold);
+  color: var(--color-text-primary);
+}
+.queue-status-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Queue List */
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.queue-item:hover {
+  background: var(--color-surface-hover);
+}
+.queue-position {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-glow);
+  color: var(--color-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  flex-shrink: 0;
+}
+.queue-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.queue-item-name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+.queue-item-detail {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.queue-item-time {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-light);
+  white-space: nowrap;
+}
+
+/* Queue Progress Ring */
+.queue-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto var(--space-lg);
+}
+.queue-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.queue-ring circle {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.queue-ring .track {
+  stroke: var(--color-surface-elevated);
+}
+.queue-ring .fill {
+  stroke: var(--color-accent);
+  transition: stroke-dashoffset 1.5s ease;
+}
+.queue-ring-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.queue-ring-value {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-extrabold);
+  color: var(--color-text-primary);
+}
+.queue-ring-label {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+/* Wait Time Estimate */
+.wait-time-card {
+  text-align: center;
+  padding: var(--space-2xl);
+  background: var(--color-surface-glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.wait-time-value {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-extrabold);
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.wait-time-unit {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

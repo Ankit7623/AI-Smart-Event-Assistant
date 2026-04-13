@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StadiumPulse | AI Smart Event Assistant</title>
+  <meta name="description" content="StadiumPulse – AI-powered event assistant for smart scheduling, live crowd analytics, queue management, and real-time stadium intelligence.">
+  <meta name="theme-color" content="#060a13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/loader.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/analytics.css">
+  <link rel="stylesheet" href="css/heatmap.css">
+  <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/queue.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Chatbot inline styles */
+    .chatbot-fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--gradient-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;z-index:var(--z-chatbot);box-shadow:var(--shadow-glow-primary);transition:all var(--transition-base);}
+    .chatbot-fab:hover{transform:scale(1.08);box-shadow:0 0 30px var(--color-primary-glow);}
+    .chatbot-container{position:fixed;bottom:90px;right:24px;width:380px;max-height:520px;background:var(--color-surface);border:1px solid var(--color-border-light);border-radius:var(--radius-xl);box-shadow:var(--shadow-xl);z-index:var(--z-chatbot);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(20px) scale(0.95);transition:all var(--transition-base);}
+    .chatbot-container.active{opacity:1;visibility:visible;transform:translateY(0) scale(1);}
+    .chatbot-header{display:flex;align-items:center;justify-content:space-between;padding:var(--space-lg) var(--space-xl);border-bottom:1px solid var(--color-border);}
+    .chatbot-header-info{display:flex;align-items:center;gap:var(--space-md);}
+    .chatbot-avatar{width:36px;height:36px;border-radius:var(--radius-full);background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;}
+    .chatbot-name{font-size:var(--text-sm);font-weight:var(--weight-semibold);}
+    .chatbot-status{font-size:10px;color:var(--color-success);display:flex;align-items:center;gap:4px;}
+    .chatbot-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--color-success);display:inline-block;}
+    .chatbot-body{flex:1;overflow-y:auto;padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-md);max-height:350px;}
+    .chat-msg{max-width:85%;padding:var(--space-md) var(--space-lg);border-radius:var(--radius-lg);font-size:var(--text-sm);line-height:1.5;animation:slideInUp 0.3s ease;}
+    .chat-msg.bot{background:var(--color-surface-elevated);color:var(--color-text-secondary);align-self:flex-start;border-bottom-left-radius:4px;}
+    .chat-msg.user{background:var(--color-primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+    .chat-msg .time{font-size:9px;color:var(--color-text-muted);margin-top:4px;display:block;}
+    .chat-quick-replies{display:flex;flex-wrap:wrap;gap:var(--space-sm);padding:0 var(--space-lg) var(--space-sm);}
+    .chat-quick-reply{padding:6px 14px;border-radius:var(--radius-full);border:1px solid var(--color-border-light);font-size:var(--text-xs);color:var(--color-text-secondary);cursor:pointer;transition:all var(--transition-fast);background:transparent;}
+    .chat-quick-reply:hover{background:var(--color-primary-glow);color:var(--color-primary-light);border-color:var(--color-primary);}
+    .chatbot-input{display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-md) var(--space-lg);border-top:1px solid var(--color-border);}
+    .chatbot-input input{flex:1;border:none;background:var(--color-surface-elevated);padding:var(--space-md) var(--space-lg);border-radius:var(--radius-full);font-size:var(--text-sm);}
+    .chatbot-input input:focus{box-shadow:none;}
+    .chatbot-send{width:36px;height:36px;border-radius:50%;background:var(--gradient-primary);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--transition-fast);font-size:14px;flex-shrink:0;}
+    .chatbot-send:hover{transform:scale(1.1);}
+    @media(max-width:640px){.chatbot-container{bottom:0;right:0;left:0;width:100%;max-height:100vh;border-radius:var(--radius-xl) var(--radius-xl) 0 0;}.chatbot-body{max-height:calc(100vh - 160px);}.chatbot-fab{bottom:74px;right:16px;width:50px;height:50px;font-size:20px;}}
+  </style>
+</head>
+<body>
+  <!-- ==================== LOADER ==================== -->
+  <div id="app-loader" class="app-loader">
+    <div class="loader-logo"><i class="fas fa-bolt"></i></div>
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Loading StadiumPulse...</div>
+    <div class="loader-progress"><div class="loader-progress-bar"></div></div>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app" class="app-container">
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- ---- SIDEBAR ---- -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-bolt"></i></div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-name">StadiumPulse</span>
+          <span class="sidebar-brand-tag">AI Event Assistant</span>
+        </div>
+        <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle sidebar"><i class="fas fa-chevron-left"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+          <div class="nav-item active" data-page="dashboard" id="nav-dashboard">
+            <i class="fas fa-th-large"></i><span>Dashboard</span>
+          </div>
+          <div class="nav-item" data-page="events" id="nav-events">
+            <i class="fas fa-calendar-alt"></i><span>Events</span><span class="nav-badge">3</span>
+          </div>
+          <div class="nav-item" data-page="analytics" id="nav-analytics">
+            <i class="fas fa-chart-line"></i><span>Analytics</span>
+          </div>
+          <div class="nav-item" data-page="stadium" id="nav-stadium">
+            <i class="fas fa-map-marked-alt"></i><span>Stadium Map</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Management</div>
+          <div class="nav-item" data-page="queue" id="nav-queue">
+            <i class="fas fa-users"></i><span>Queue</span><span class="nav-badge">12</span>
+          </div>
+          <div class="nav-item" data-page="admin" id="nav-admin">
+            <i class="fas fa-shield-alt"></i><span>Admin</span>
+          </div>
+          <div class="nav-item" data-page="settings" id="nav-settings">
+            <i class="fas fa-cog"></i><span>Settings</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AK</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">Ankit Kumar</div>
+            <div class="sidebar-user-role">Event Manager</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ---- TOP BAR ---- -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button id="topbar-menu-btn" class="topbar-menu-btn" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        <div class="topbar-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search events, venues, reports..." id="search-input">
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" id="btn-notifications" aria-label="Notifications">
+          <i class="fas fa-bell"></i><span class="badge-dot"></span>
+        </button>
+        <button class="topbar-btn" aria-label="Messages"><i class="fas fa-envelope"></i></button>
+        <div class="topbar-divider"></div>
+        <div class="topbar-profile" id="topbar-profile">
+          <div class="topbar-profile-avatar">AK</div>
+          <span class="topbar-profile-name">Ankit</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ---- MAIN CONTENT ---- -->
+    <main class="main-content" id="main-content">
+
+      <!-- ========== DASHBOARD ========== -->
+      <section id="page-dashboard" class="page active">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+          <div class="welcome-content">
+            <div class="welcome-greeting">Good afternoon</div>
+            <h1 class="welcome-title">Welcome back, <span>Ankit</span> 👋</h1>
+            <p class="welcome-subtitle">You have 3 upcoming events this week. Your stadium is currently at 67% capacity with real-time monitoring active.</p>
+            <div class="welcome-actions">
+              <button class="btn btn-primary" onclick="navigateTo('events')"><i class="fas fa-plus"></i> Create Event</button>
+              <button class="btn btn-ghost" onclick="navigateTo('analytics')"><i class="fas fa-chart-bar"></i> View Analytics</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Stats Strip -->
+        <div class="live-strip">
+          <div class="live-strip-item"><span class="live-dot"></span><span class="value" id="live-capacity">67%</span><span class="label">Capacity</span></div>
+          <div class="live-strip-divider"></div>
+          <div class="live-strip-item"><i class="fas fa-users"></i><span class="value" id="live-attendees">12,847</span><span class="label">Attendees</span></div>
+          <div class="live-strip-divider"></div>
+          <div class="live-strip-item"><i class="fas fa-thermometer-half"></i><span class="value">24°C</span><span class="label">Venue Temp</span></div>
+          <div class="live-strip-divider"></div>
+          <div class="live-strip-item"><i class="fas fa-clock"></i><span class="value" id="live-time">--:--</span><span class="label">Live</span></div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="grid-4 mb-xl">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div><div class="stat-card-label">Total Events</div><div class="stat-card-value" id="stat-events">24</div></div>
+              <div class="stat-card-icon"><i class="fas fa-calendar-check"></i></div>
+            </div>
+            <span class="stat-card-change up"><i class="fas fa-arrow-up"></i> 12% vs last month</span>
+            <div class="stat-sparkline" id="sparkline-events"></div>
+          </div>
+          <div class="stat-card accent">
+            <div class="stat-card-top">
+              <div><div class="stat-card-label">Active Attendees</div><div class="stat-card-value" id="stat-attendees">12,847</div></div>
+              <div class="stat-card-icon"><i class="fas fa-user-friends"></i></div>
+            </div>
+            <span class="stat-card-change up"><i class="fas fa-arrow-up"></i> 8.3% growth</span>
+            <div class="stat-sparkline" id="sparkline-attendees"></div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-card-top">
+              <div><div class="stat-card-label">Revenue</div><div class="stat-card-value">₹4.2L</div></div>
+              <div class="stat-card-icon"><i class="fas fa-rupee-sign"></i></div>
+            </div>
+            <span class="stat-card-change up"><i class="fas fa-arrow-up"></i> 23% increase</span>
+            <div class="stat-sparkline" id="sparkline-revenue"></div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-card-top">
+              <div><div class="stat-card-label">Satisfaction</div><div class="stat-card-value">4.8<span style="font-size:var(--text-sm);color:var(--color-text-muted);">/5</span></div></div>
+              <div class="stat-card-icon"><i class="fas fa-star"></i></div>
+            </div>
+            <span class="stat-card-change up"><i class="fas fa-arrow-up"></i> 0.3 points</span>
+            <div class="stat-sparkline" id="sparkline-satisfaction"></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="grid-3">
+          <!-- Upcoming Events -->
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-calendar-week"></i> Upcoming Events</h3>
+              <button class="btn btn-sm btn-ghost" onclick="navigateTo('events')">View All</button>
+            </div>
+            <div class="flex flex-col gap-md" id="upcoming-events-list"></div>
+          </div>
+
+          <!-- Quick Actions & Countdown -->
+          <div class="flex flex-col gap-xl">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-bolt"></i> Quick Actions</h3></div>
+              <div class="quick-actions">
+                <div class="quick-action" onclick="openModal('create-event')"><i class="fas fa-plus-circle"></i><span>New Event</span></div>
+                <div class="quick-action" onclick="navigateTo('stadium')"><i class="fas fa-map"></i><span>Stadium</span></div>
+                <div class="quick-action" onclick="navigateTo('queue')"><i class="fas fa-users-cog"></i><span>Queues</span></div>
+                <div class="quick-action" onclick="navigateTo('analytics')"><i class="fas fa-chart-pie"></i><span>Reports</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-stopwatch"></i> Next Event In</h3></div>
+              <div class="countdown" id="countdown">
+                <div class="countdown-item"><div class="countdown-value" id="cd-days">02</div><div class="countdown-label">Days</div></div>
+                <div class="countdown-item"><div class="countdown-value" id="cd-hours">14</div><div class="countdown-label">Hours</div></div>
+                <div class="countdown-item"><div class="countdown-value" id="cd-mins">37</div><div class="countdown-label">Mins</div></div>
+                <div class="countdown-item"><div class="countdown-value" id="cd-secs">00</div><div class="countdown-label">Secs</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="card mt-2xl">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-stream"></i> Recent Activity</h3>
+            <span class="badge badge-primary badge-dot">Live</span>
+          </div>
+          <div class="activity-feed" id="activity-feed"></div>
+        </div>
+      </section>
+
+      <!-- ========== EVENTS / PLANNER ========== -->
+      <section id="page-events" class="page">
+        <div class="section-header">
+          <h2><i class="fas fa-calendar-alt"></i> Event Planner</h2>
+          <div class="flex gap-md">
+            <div class="tabs" id="events-tabs">
+              <div class="tab active" data-tab="upcoming">Upcoming</div>
+              <div class="tab" data-tab="past">Past</div>
+              <div class="tab" data-tab="drafts">Drafts</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('create-event')"><i class="fas fa-plus"></i> New Event</button>
+          </div>
+        </div>
+
+        <div class="planner-layout">
+          <div>
+            <!-- Schedule Timeline -->
+            <div class="card mb-xl">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-stream"></i> Today's Schedule</h3></div>
+              <div class="schedule-timeline" id="schedule-timeline"></div>
+            </div>
+            <!-- Events List -->
+            <div class="flex flex-col gap-md" id="events-list"></div>
+          </div>
+
+          <!-- Sidebar: Calendar -->
+          <div>
+            <div class="mini-calendar">
+              <div class="calendar-nav">
+                <button class="btn btn-icon btn-ghost sm" id="cal-prev"><i class="fas fa-chevron-left"></i></button>
+                <span class="calendar-month" id="cal-month">April 2026</span>
+                <button class="btn btn-icon btn-ghost sm" id="cal-next"><i class="fas fa-chevron-right"></i></button>
+              </div>
+              <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+
+            <div class="card mt-xl">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-info-circle"></i> Event Stats</h3></div>
+              <div class="metric-row"><span class="metric-name"><i class="fas fa-calendar"></i> This Week</span><span class="metric-value">3</span></div>
+              <div class="metric-row"><span class="metric-name"><i class="fas fa-calendar-check"></i> This Month</span><span class="metric-value">12</span></div>
+              <div class="metric-row"><span class="metric-name"><i class="fas fa-users"></i> Total RSVP</span><span class="metric-value">5,482</span></div>
+              <div class="metric-row"><span class="metric-name"><i class="fas fa-star"></i> Avg Rating</span><span class="metric-value">4.8</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ANALYTICS ========== -->
+      <section id="page-analytics" class="page">
+        <div class="section-header">
+          <h2><i class="fas fa-chart-line"></i> Analytics</h2>
+          <div class="tabs">
+            <div class="tab active">Overview</div>
+            <div class="tab">Attendance</div>
+            <div class="tab">Revenue</div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="analytics-summary">
+          <div class="analytics-summary-item">
+            <div class="analytics-summary-value">68.4K</div>
+            <div class="analytics-summary-label">Total Visitors</div>
+          </div>
+          <div class="analytics-summary-item">
+            <div class="analytics-summary-value">₹18.7L</div>
+            <div class="analytics-summary-label">Total Revenue</div>
+          </div>
+          <div class="analytics-summary-item">
+            <div class="analytics-summary-value">4.8</div>
+            <div class="analytics-summary-label">Avg Rating</div>
+          </div>
+          <div class="analytics-summary-item">
+            <div class="analytics-summary-value">92%</div>
+            <div class="analytics-summary-label">Retention Rate</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-xl">
+          <!-- Attendance Chart -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Weekly Attendance</h3>
+            </div>
+            <div class="bar-chart" id="attendance-chart"></div>
+          </div>
+
+          <!-- Revenue Donut -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Revenue Breakdown</h3>
+            </div>
+            <div class="donut-chart">
+              <svg viewBox="0 0 160 160">
+                <circle class="track" cx="80" cy="80" r="60" />
+                <circle class="segment-1" cx="80" cy="80" r="60" stroke-dasharray="377" stroke-dashoffset="130" />
+                <circle class="segment-2" cx="80" cy="80" r="60" stroke-dasharray="377" stroke-dashoffset="260" />
+                <circle class="segment-3" cx="80" cy="80" r="60" stroke-dasharray="377" stroke-dashoffset="310" />
+              </svg>
+              <div class="donut-center">
+                <div class="donut-value">₹18.7L</div>
+                <div class="donut-label">Total</div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <div class="chart-legend-item"><div class="chart-legend-dot" style="background:var(--color-primary)"></div>Tickets (65%)</div>
+              <div class="chart-legend-item"><div class="chart-legend-dot" style="background:var(--color-accent)"></div>F&B (21%)</div>
+              <div class="chart-legend-item"><div class="chart-legend-dot" style="background:var(--color-success)"></div>Merch (14%)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="grid-3">
+          <div class="chart-card">
+            <div class="chart-header"><h3 class="chart-title"><i class="fas fa-clock"></i> Peak Hours</h3></div>
+            <div class="bar-chart" id="peak-hours-chart" style="height:140px;"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header"><h3 class="chart-title"><i class="fas fa-thumbs-up"></i> Engagement</h3></div>
+            <div class="metric-row"><span class="metric-name"><i class="fas fa-eye"></i> App Opens</span><span class="metric-value">23.4K</span></div>
+            <div class="metric-row"><span class="metric-name"><i class="fas fa-hand-pointer"></i> Interactions</span><span class="metric-value">8.7K</span></div>
+            <div class="metric-row"><span class="metric-name"><i class="fas fa-share-alt"></i> Shares</span><span class="metric-value">1.2K</span></div>
+            <div class="metric-row"><span class="metric-name"><i class="fas fa-comment"></i> Feedback</span><span class="metric-value">487</span></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header"><h3 class="chart-title"><i class="fas fa-fire"></i> Popular Zones</h3></div>
+            <div class="density-bars" id="zone-density"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== STADIUM MAP ========== -->
+      <section id="page-stadium" class="page">
+        <div class="section-header">
+          <h2><i class="fas fa-map-marked-alt"></i> Stadium Map</h2>
+          <div class="flex gap-md items-center">
+            <span class="badge badge-success badge-dot">Live Tracking</span>
+            <button class="btn btn-sm btn-ghost" id="btn-refresh-map"><i class="fas fa-sync-alt"></i> Refresh</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-header"><h3 class="card-title"><i class="fas fa-fire-alt"></i> Crowd Density Heatmap</h3></div>
+            <div class="heatmap-container">
+              <div class="heatmap-grid" id="heatmap-grid"></div>
+              <div class="heatmap-legend">
+                <span class="heatmap-legend-label">Low</span>
+                <div class="heatmap-legend-gradient">
+                  <div class="heatmap-legend-stop" style="background:rgba(99,102,241,0.1);"></div>
+                  <div class="heatmap-legend-stop" style="background:rgba(99,102,241,0.3);"></div>
+                  <div class="heatmap-legend-stop" style="background:rgba(6,182,212,0.5);"></div>
+                  <div class="heatmap-legend-stop" style="background:rgba(245,158,11,0.7);"></div>
+                  <div class="heatmap-legend-stop" style="background:rgba(239,68,68,0.9);"></div>
+                </div>
+                <span class="heatmap-legend-label">High</span>
+              </div>
+            </div>
+            <div class="heatmap-stats">
+              <div class="heatmap-stat"><div class="heatmap-stat-value" id="hm-total">12,847</div><div class="heatmap-stat-label">Total People</div></div>
+              <div class="heatmap-stat"><div class="heatmap-stat-value" id="hm-peak">Zone A3</div><div class="heatmap-stat-label">Peak Zone</div></div>
+              <div class="heatmap-stat"><div class="heatmap-stat-value" id="hm-density">67%</div><div class="heatmap-stat-label">Avg Density</div></div>
+            </div>
+          </div>
+
+          <!-- Zone Details -->
+          <div>
+            <div class="card mb-xl">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-layer-group"></i> Zone Details</h3></div>
+              <div class="density-bars" id="stadium-zones"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Alerts</h3></div>
+              <div class="flex flex-col gap-sm" id="stadium-alerts">
+                <div class="activity-item">
+                  <div class="activity-icon alert"><i class="fas fa-exclamation"></i></div>
+                  <div class="activity-content">
+                    <p class="activity-text"><strong>Zone A3</strong> exceeding 85% capacity</p>
+                    <div class="activity-time">2 min ago</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon success"><i class="fas fa-check"></i></div>
+                  <div class="activity-content">
+                    <p class="activity-text"><strong>Zone B1</strong> crowd flow normalized</p>
+                    <div class="activity-time">8 min ago</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon event"><i class="fas fa-info"></i></div>
+                  <div class="activity-content">
+                    <p class="activity-text">Gate 4 entry rate: <strong>120/min</strong></p>
+                    <div class="activity-time">12 min ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== QUEUE ========== -->
+      <section id="page-queue" class="page">
+        <div class="section-header">
+          <h2><i class="fas fa-users"></i> Queue Management</h2>
+          <div class="flex gap-md items-center">
+            <span class="badge badge-success badge-dot">Real-time</span>
+            <button class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Add Queue</button>
+          </div>
+        </div>
+
+        <!-- Queue Stats -->
+        <div class="grid-4 mb-xl">
+          <div class="stat-card"><div class="stat-card-top"><div><div class="stat-card-label">Active Queues</div><div class="stat-card-value">6</div></div><div class="stat-card-icon"><i class="fas fa-list"></i></div></div></div>
+          <div class="stat-card accent"><div class="stat-card-top"><div><div class="stat-card-label">People Waiting</div><div class="stat-card-value" id="q-waiting">187</div></div><div class="stat-card-icon"><i class="fas fa-hourglass-half"></i></div></div></div>
+          <div class="stat-card success"><div class="stat-card-top"><div><div class="stat-card-label">Avg Wait Time</div><div class="stat-card-value">8m</div></div><div class="stat-card-icon"><i class="fas fa-clock"></i></div></div></div>
+          <div class="stat-card warning"><div class="stat-card-top"><div><div class="stat-card-label">Served Today</div><div class="stat-card-value">2,341</div></div><div class="stat-card-icon"><i class="fas fa-check-double"></i></div></div></div>
+        </div>
+
+        <div class="queue-layout">
+          <!-- Queue Cards -->
+          <div class="flex flex-col gap-xl" id="queue-cards"></div>
+
+          <!-- Wait Overview -->
+          <div>
+            <div class="wait-time-card mb-xl">
+              <div style="margin-bottom:var(--space-md);font-size:var(--text-sm);color:var(--color-text-muted);">Average Wait Time</div>
+              <div class="queue-ring">
+                <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="fill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="110"/></svg>
+                <div class="queue-ring-center"><div class="queue-ring-value">8m</div><div class="queue-ring-label">avg wait</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title"><i class="fas fa-history"></i> Recent Served</h3></div>
+              <div class="queue-list" id="recent-served"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ADMIN ========== -->
+      <section id="page-admin" class="page">
+        <div class="section-header">
+          <h2><i class="fas fa-shield-alt"></i> Admin Panel</h2>
+          <button class="btn btn-sm btn-primary"><i class="fas fa-download"></i> Export Report</button>
+        </div>
+
+        <div class="admin-stats">
+          <div class="stat-card"><div class="stat-card-top"><div><div class="stat-card-label">Total Users</div><div class="stat-card-value">1,247</div></div><div class="stat-card-icon"><i class="fas fa-users"></i></div></div></div>
+          <div class="stat-card accent"><div class="stat-card-top"><div><div class="stat-card-label">Active Sessions</div><div class="stat-card-value">312</div></div><div class="stat-card-icon"><i class="fas fa-signal"></i></div></div></div>
+          <div class="stat-card success"><div class="stat-card-top"><div><div class="stat-card-label">Uptime</div><div class="stat-card-value">99.9%</div></div><div class="stat-card-icon"><i class="fas fa-server"></i></div></div></div>
+          <div class="stat-card warning"><div class="stat-card-top"><div><div class="stat-card-label">Open Tickets</div><div class="stat-card-value">7</div></div><div class="stat-card-icon"><i class="fas fa-ticket-alt"></i></div></div></div>
+        </div>
+
+        <div class="grid-2">
+          <!-- User Management -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fas fa-user-cog"></i> User Management</h3>
+              <button class="btn btn-sm btn-ghost"><i class="fas fa-plus"></i> Add User</button>
+            </div>
+            <div id="admin-users"></div>
+          </div>
+
+          <!-- System Status -->
+          <div class="card">
+            <div class="card-header"><h3 class="card-title"><i class="fas fa-heartbeat"></i> System Status</h3></div>
+            <div class="system-status">
+              <div class="status-item"><div class="status-indicator online"></div><span class="status-name">API Server</span><span class="status-value">Healthy</span></div>
+              <div class="status-item"><div class="status-indicator online"></div><span class="status-name">Database</span><span class="status-value">Active</span></div>
+              <div class="status-item"><div class="status-indicator online"></div><span class="status-name">CDN</span><span class="status-value">Operational</span></div>
+              <div class="status-item"><div class="status-indicator warning"></div><span class="status-name">ML Pipeline</span><span class="status-value">Degraded</span></div>
+              <div class="status-item"><div class="status-indicator online"></div><span class="status-name">Auth Service</span><span class="status-value">Running</span></div>
+              <div class="status-item"><div class="status-indicator online"></div><span class="status-name">WebSocket</span><span class="status-value">Connected</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logs -->
+        <div class="card mt-xl">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-terminal"></i> System Logs</h3></div>
+          <div class="log-viewer" id="log-viewer"></div>
+        </div>
+      </section>
+
+      <!-- ========== SETTINGS ========== -->
+      <section id="page-settings" class="page">
+        <div class="section-header">
+          <h2><i class="fas fa-cog"></i> Settings</h2>
+          <button class="btn btn-primary" id="btn-save-settings"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <!-- Profile -->
+            <div class="card mb-xl">
+              <div class="settings-section">
+                <h3 class="settings-section-title"><i class="fas fa-user"></i> Profile</h3>
+                <div class="flex gap-xl items-center mb-xl">
+                  <div class="sidebar-avatar" style="width:64px;height:64px;font-size:var(--text-xl);">AK</div>
+                  <div><div style="font-size:var(--text-md);font-weight:var(--weight-semibold);">Ankit Kumar</div><div class="text-sm text-muted">Event Manager</div><button class="btn btn-sm btn-ghost mt-sm">Change Photo</button></div>
+                </div>
+                <div class="event-form">
+                  <div class="form-group"><label class="form-label">Full Name</label><input type="text" value="Ankit Kumar"></div>
+                  <div class="form-group"><label class="form-label">Email</label><input type="email" value="ankit@stadiumpulse.com"></div>
+                  <div class="form-group"><label class="form-label">Phone</label><input type="tel" value="+91 98765 43210"></div>
+                  <div class="form-group"><label class="form-label">Role</label><select><option>Event Manager</option><option>Admin</option><option>Viewer</option></select></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Notifications -->
+            <div class="card mb-xl">
+              <div class="settings-section">
+                <h3 class="settings-section-title"><i class="fas fa-bell"></i> Notifications</h3>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Push Notifications</div><p class="settings-row-desc">Get notified about event updates</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Email Alerts</div><p class="settings-row-desc">Receive email for critical alerts</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Queue Updates</div><p class="settings-row-desc">Real-time queue change alerts</p></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Weekly Digest</div><p class="settings-row-desc">Summary email every Monday</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+              </div>
+            </div>
+
+            <!-- Appearance -->
+            <div class="card">
+              <div class="settings-section">
+                <h3 class="settings-section-title"><i class="fas fa-palette"></i> Appearance</h3>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Dark Mode</div><p class="settings-row-desc">Use dark theme (default)</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Compact View</div><p class="settings-row-desc">Reduce spacing in layouts</p></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+                <div class="settings-row"><div class="settings-row-info"><div class="settings-row-label">Animations</div><p class="settings-row-desc">Enable UI animations</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ---- CHATBOT ---- -->
+    <button id="chatbot-fab" class="chatbot-fab" aria-label="Open AI Assistant"><i class="fas fa-robot"></i></button>
+    <div id="chatbot-container" class="chatbot-container">
+      <div class="chatbot-header">
+        <div class="chatbot-header-info">
+          <div class="chatbot-avatar"><i class="fas fa-robot"></i></div>
+          <div><div class="chatbot-name">PulseBot AI</div><div class="chatbot-status">Online</div></div>
+        </div>
+        <button class="modal-close" id="chatbot-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="chatbot-body" id="chatbot-body">
+        <div class="chat-msg bot">Hi! 👋 I'm PulseBot, your AI event assistant. How can I help you today?<span class="time">Just now</span></div>
+      </div>
+      <div class="chat-quick-replies">
+        <button class="chat-quick-reply" data-msg="Show event stats">📊 Event Stats</button>
+        <button class="chat-quick-reply" data-msg="What's the crowd status?">👥 Crowd Status</button>
+        <button class="chat-quick-reply" data-msg="Upcoming events">📅 Upcoming</button>
+      </div>
+      <div class="chatbot-input">
+        <input type="text" id="chatbot-input" placeholder="Ask PulseBot anything...">
+        <button class="chatbot-send" id="chatbot-send"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- ---- NOTIFICATION PANEL ---- -->
+    <div id="notification-panel" class="notification-panel">
+      <div class="notification-panel-header">
+        <h3 class="card-title"><i class="fas fa-bell"></i> Notifications</h3>
+        <button class="modal-close" id="notif-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="notification-panel-body" id="notification-list"></div>
+    </div>
+
+    <!-- ---- TOAST CONTAINER ---- -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ---- BOTTOM NAV (mobile) ---- -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <div class="bottom-nav-items">
+        <div class="bottom-nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i><span>Home</span></div>
+        <div class="bottom-nav-item" data-page="events"><i class="fas fa-calendar-alt"></i><span>Events</span></div>
+        <div class="bottom-nav-item" data-page="analytics"><i class="fas fa-chart-line"></i><span>Stats</span></div>
+        <div class="bottom-nav-item" data-page="stadium"><i class="fas fa-map"></i><span>Map</span></div>
+        <div class="bottom-nav-item" data-page="settings"><i class="fas fa-cog"></i><span>More</span></div>
+      </div>
+    </nav>
+
+  </div><!-- end .app-container -->
+
+  <!-- ==================== CREATE EVENT MODAL ==================== -->
+  <div id="modal-create-event" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-plus-circle"></i> Create New Event</h3>
+        <button class="modal-close" onclick="closeModal('create-event')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="event-form">
+          <div class="form-group full-width"><label class="form-label">Event Name</label><input type="text" placeholder="e.g., IPL Final 2026"></div>
+          <div class="form-group"><label class="form-label">Date</label><input type="date"></div>
+          <div class="form-group"><label class="form-label">Time</label><input type="time"></div>
+          <div class="form-group"><label class="form-label">Venue</label><select><option>Main Stadium</option><option>Indoor Arena</option><option>Open Ground</option></select></div>
+          <div class="form-group"><label class="form-label">Expected Attendance</label><input type="number" placeholder="e.g., 50000"></div>
+          <div class="form-group full-width"><label class="form-label">Description</label><textarea placeholder="Event description..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('create-event')">Cancel</button>
+        <button class="btn btn-primary" onclick="closeModal('create-event'); showToast('success','Event Created','Your event has been scheduled successfully!')">Create Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/stadium-map.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
